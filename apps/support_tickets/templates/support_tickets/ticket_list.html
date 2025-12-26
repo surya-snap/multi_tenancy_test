@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Support Tickets | OmniSavant{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #6366f1;
+        --bg-light: #f8fafc;
+        --bg-card: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        color: var(--text-main);
+    }
+
+    .gradient-bg {
+        background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+    }
+
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .brand {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(to right, #6366f1, #a855f7);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .nav-link {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        color: var(--text-main);
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .table-container {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #f1f5f9;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    td {
+        padding: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    tr:hover {
+        background: #f8fafc;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-priority {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-status {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-impact {
+        background: #fce7f3;
+        color: #9f1239;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state svg {
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="header">
+        <div class="brand">OmniSavant</div>
+        <div class="nav-links">
+            <a href="/?tenant={{ tenant }}" class="nav-link">Dashboard</a>
+            <a href="{% url 'ticket_list' %}?tenant={{ tenant }}" class="nav-link active">Tickets</a>
+            <a href="{% url 'priority_list' %}?tenant={{ tenant }}" class="nav-link">Priorities</a>
+            <a href="{% url 'status_list' %}?tenant={{ tenant }}" class="nav-link">Statuses</a>
+            <a href="{% url 'impact_list' %}?tenant={{ tenant }}" class="nav-link">Impacts</a>
+        </div>
+    </div>
+
+    <h1 class="page-title">Support Tickets</h1>
+
+    <div class="table-container">
+        {% if tickets %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Impact</th>
+                    <th>Created</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 500;">{{ ticket.title }}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                            {{ ticket.description|truncatewords:15 }}
+                        </div>
+                    </td>
+                    <td><span class="badge badge-priority">{{ ticket.priority.name }}</span></td>
+                    <td><span class="badge badge-status">{{ ticket.status.name }}</span></td>
+                    <td><span class="badge badge-impact">{{ ticket.impact.name }}</span></td>
+                    <td style="font-size: 0.875rem; color: var(--text-muted);">{{ ticket.created_at|date:"M d, Y" }}</td>
+                    <td style="font-size: 0.875rem; color: var(--text-muted);">{{ ticket.updated_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">No tickets found</h3>
+            <p>Import sample data from the dashboard to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

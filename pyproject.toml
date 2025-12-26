@@ -1,0 +1,19 @@
+[project]
+name = "multi_tenancy_test"
+version = "0.1.0"
+description = "OmniSavant - Multi-tenant Customer Intelligence Platform"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=6.0",
+    "pytest>=9.0.2",
+    "pytest-django>=4.11.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "Pygments>=2.19.2",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
